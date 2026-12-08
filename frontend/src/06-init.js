@@ -166,6 +166,44 @@ window.addEventListener('load', async () => {
                 updateFormRequiredStatus(e.target.value);
             });
         }
+
+        // 原生 date 输入框只能逐段粘贴，这里支持整段日期文本粘贴
+        document.querySelectorAll('#domainForm input[type="date"]').forEach(el => {
+            let pasteHandled = false;
+
+            const applyDateText = (text) => {
+                const normalized = normalizeDateText(text);
+                if (!normalized) return false;
+                el.value = normalized;
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+                return true;
+            };
+
+            // Chrome 会触发 paste 事件；Firefox 等浏览器的 date 输入框不触发，
+            // 因此在 Ctrl/Cmd+V 后兜底读取一次剪贴板
+            el.addEventListener('keydown', (e) => {
+                if (!(e.ctrlKey || e.metaKey) || String(e.key).toLowerCase() !== 'v') return;
+                const clipboard = navigator.clipboard;
+                if (!clipboard || typeof clipboard.readText !== 'function') return;
+                pasteHandled = false;
+                setTimeout(async () => {
+                    if (pasteHandled) return; // paste 事件已处理
+                    try {
+                        applyDateText(await clipboard.readText());
+                    } catch (err) {
+                        // 无剪贴板权限时保持浏览器默认行为
+                    }
+                }, 0);
+            });
+
+            el.addEventListener('paste', (e) => {
+                const text = (e.clipboardData || window.clipboardData).getData('text');
+                if (!text) return; // 交给 keydown 兜底
+                pasteHandled = true;
+                if (applyDateText(text)) e.preventDefault();
+            });
+        });
     } else {
         // 公开模式：登录按钮跳转 /admin
         document.getElementById('loginBtn').addEventListener('click', () => {

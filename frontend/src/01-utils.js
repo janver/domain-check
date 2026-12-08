@@ -9,6 +9,24 @@ function formatDate(date) {
     return [year, month, day].join('-');
 }
 
+// 将粘贴的日期文本规范化为 YYYY-MM-DD，无法识别时返回空字符串
+function normalizeDateText(text) {
+    const raw = String(text || '').trim();
+    // 支持 2020-01-01、2020/1/1、2020.01.01、2020年1月1日，以及带时间的 ISO 字符串
+    const match = raw.match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?/)
+        || raw.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (!match) return '';
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+        return '';
+    }
+    return [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
+}
+
 // 简单的域名格式验证
 function isValidDomainFormat(domain) {
     const domainRegex = /^(?!-)(?!.*--)([a-zA-Z0-9-]{1,63}\.)+[a-zA-Z]{2,}$/;
