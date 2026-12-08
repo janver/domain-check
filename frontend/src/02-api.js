@@ -219,7 +219,10 @@ async function submitDomainForm(e) {
         showAlert('请输入有效的域名格式，例如: example.com 或 sub.example.com');
         return;
     }
-    
+
+    // 把分组输入框里尚未按回车/空格确认的内容也一并保存
+    commitPendingGroupInput();
+
     const isPrimary = isPrimaryDomain(domainValue);
     let newDomainData = {
         originalDomain: document.getElementById('editOriginalDomain').value || domainValue,

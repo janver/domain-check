@@ -4,3 +4,4 @@ wrangler.local.toml
 .env.local
 .hermes/
 .playwright-mcp/
+.tmp/

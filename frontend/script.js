@@ -409,7 +409,10 @@ async function submitDomainForm(e) {
         showAlert('请输入有效的域名格式，例如: example.com 或 sub.example.com');
         return;
     }
-    
+
+    // 把分组输入框里尚未按回车/空格确认的内容也一并保存
+    commitPendingGroupInput();
+
     const isPrimary = isPrimaryDomain(domainValue);
     let newDomainData = {
         originalDomain: document.getElementById('editOriginalDomain').value || domainValue,
@@ -938,6 +941,17 @@ function initGroupsTags(groupsStr) {
     updateGroupsHiddenInput();
 }
 
+// 将输入框中尚未确认的分组提交为标签（例如用户直接点击保存）
+function commitPendingGroupInput() {
+    const input = document.getElementById('groupsInput');
+    if (!input) return;
+    const pending = input.value.split(',').map(g => g.trim()).filter(g => g);
+    if (pending.length === 0) return;
+    pending.forEach(g => addGroupTag(g));
+    input.value = '';
+    hideGroupsDropdown();
+}
+
 // 显示分组下拉列表
 function showGroupsDropdown(filter) {
     const dropdown = document.getElementById('groupsDropdown');
@@ -1239,6 +1253,8 @@ window.addEventListener('load', async () => {
                 showGroupsDropdown(e.target.value);
             });
             groupsInput.addEventListener('keydown', (e) => {
+                // 中文输入法组合输入期间忽略按键，避免把未上屏的拼音当成分组
+                if (e.isComposing || e.keyCode === 229) return;
                 if (e.key === ' ' || e.key === ',') {
                     e.preventDefault();
                     const val = e.target.value.replace(/,/g, '').trim();

@@ -190,6 +190,17 @@ function initGroupsTags(groupsStr) {
     updateGroupsHiddenInput();
 }
 
+// 将输入框中尚未确认的分组提交为标签（例如用户直接点击保存）
+function commitPendingGroupInput() {
+    const input = document.getElementById('groupsInput');
+    if (!input) return;
+    const pending = input.value.split(',').map(g => g.trim()).filter(g => g);
+    if (pending.length === 0) return;
+    pending.forEach(g => addGroupTag(g));
+    input.value = '';
+    hideGroupsDropdown();
+}
+
 // 显示分组下拉列表
 function showGroupsDropdown(filter) {
     const dropdown = document.getElementById('groupsDropdown');

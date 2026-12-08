@@ -59,6 +59,8 @@ window.addEventListener('load', async () => {
                 showGroupsDropdown(e.target.value);
             });
             groupsInput.addEventListener('keydown', (e) => {
+                // 中文输入法组合输入期间忽略按键，避免把未上屏的拼音当成分组
+                if (e.isComposing || e.keyCode === 229) return;
                 if (e.key === ' ' || e.key === ',') {
                     e.preventDefault();
                     const val = e.target.value.replace(/,/g, '').trim();
