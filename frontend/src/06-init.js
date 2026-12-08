@@ -33,9 +33,6 @@ window.addEventListener('load', async () => {
         const modal = document.getElementById('domainFormModal');
         if (modal) {
             modal.querySelector('.close-btn').addEventListener('click', () => modal.style.display = 'none');
-            window.addEventListener('click', (event) => {
-                if (event.target === modal) { modal.style.display = 'none'; }
-            });
             document.getElementById('domainForm').addEventListener('submit', submitDomainForm);
         }
 
